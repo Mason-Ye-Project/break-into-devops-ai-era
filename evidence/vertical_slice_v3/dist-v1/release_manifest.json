@@ -1,0 +1,59 @@
+{
+  "artifact_name": "northstar-relay",
+  "source_digest": "b9c98124ee342322f016fb900f17da614f913f197e9e007c0ff1e5fff66753be",
+  "source_files": [
+    {
+      "path": "__init__.py",
+      "sha256": "37ef69b6abdd7cd781f53c20c2566f500dfdf456e62a995e986f30df5eaba99e"
+    },
+    {
+      "path": "__main__.py",
+      "sha256": "2cdd23d4f5cd6c3b3e4cb690ad16d560637767b9ca5b2a3cf129fcc0a5ebc82b"
+    },
+    {
+      "path": "ai_review.py",
+      "sha256": "b3d1559e1c27cbccc1571b0be902747ce40abc34db0a1efc6a56f2a32bc631ef"
+    },
+    {
+      "path": "cli.py",
+      "sha256": "8bb3de7a2e4a7d825008b1495f0c094bb3f1d1b8f9baa9fa2e58e7ae10befe32"
+    },
+    {
+      "path": "core.py",
+      "sha256": "720f801dfdcdc121d7fa8114986ec11e1b8df1d6f2add511092478f7e7171649"
+    },
+    {
+      "path": "environment.py",
+      "sha256": "337a6ddcf7d796b1bcff3a6931c7f31d328c6998102e19f66d1c4dfdc305cd9d"
+    },
+    {
+      "path": "golden_path.py",
+      "sha256": "29605917bd3cc30c8271c6506ff31e4ca6e96f8ea2f3592b6ef12952bebc1554"
+    },
+    {
+      "path": "incident.py",
+      "sha256": "d6afce059a125c69c68a89b715e19befb0226a8017b382be4c3dcfdd4d210e69"
+    },
+    {
+      "path": "observability.py",
+      "sha256": "27dee0a80f9a688cc9709717a282501c50df9db810ffacd9a42f0a05d417dd7a"
+    },
+    {
+      "path": "release.py",
+      "sha256": "8b31e79fe3f5bb2f2efe1709df16cf011428bbc8a2e411fb6cfb150e3f3b31d2"
+    },
+    {
+      "path": "runtime_config.py",
+      "sha256": "45dd11a4ccb61d21a96870e133bbdf2dc5732941c7058f05062eefb97ff08cac"
+    },
+    {
+      "path": "security.py",
+      "sha256": "e3d7dd2e8685cc7fa26af412e06006826d9765aa3ebf30c630e0f6db221b681a"
+    },
+    {
+      "path": "server.py",
+      "sha256": "adc09655d23e5c9081ed49811dc9baac67f841612fc5b6c1b2a211d70255156c"
+    }
+  ],
+  "version": "0.1.0"
+}

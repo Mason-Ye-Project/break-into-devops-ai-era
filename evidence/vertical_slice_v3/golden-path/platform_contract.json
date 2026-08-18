@@ -1,0 +1,19 @@
+{
+  "escape_hatch": "Open a reviewed change explaining why a default does not fit.",
+  "guarantees": [
+    "generated files are inspectable",
+    "unit test is runnable"
+  ],
+  "non_guarantees": [
+    "production readiness",
+    "security certification",
+    "availability"
+  ],
+  "owner": "northstar-platform",
+  "service": "booking-worker",
+  "supported_defaults": [
+    "health contract",
+    "unit test",
+    "ownership file"
+  ]
+}

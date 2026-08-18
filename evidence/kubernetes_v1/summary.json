@@ -1,0 +1,9 @@
+{
+  "cloud_resources_created": 0,
+  "cluster_contacted": false,
+  "required_fragments_present": 8,
+  "resources": 2,
+  "schema_summary": "Summary: 2 resources found parsing stdin - Valid: 2, Invalid: 0, Errors: 0, Skipped: 0",
+  "schema_validator": "kubeconform v0.8.0",
+  "status": "PASS"
+}

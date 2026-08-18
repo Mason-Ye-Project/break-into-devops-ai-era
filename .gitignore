@@ -1,0 +1,11 @@
+.lab/
+.tools/
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+evidence/*/work/
+evidence/iac_v1/
+evidence/vertical_slice_v1/
+evidence/vertical_slice_v2/

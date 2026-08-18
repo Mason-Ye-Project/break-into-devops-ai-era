@@ -1,0 +1,14 @@
+# Saved synthetic AI candidate. Deliberately unsafe; never deploy this workflow.
+name: AI candidate
+on:
+  pull_request_target:
+permissions: write-all
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: echo ${{ secrets.DEPLOY_TOKEN }}
+      - run: python -m unittest discover -s tests

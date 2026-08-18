@@ -1,0 +1,9 @@
+{
+  "checks_run": 8,
+  "cloud_resources_created": 0,
+  "drift_exit_code": 2,
+  "environment": "development",
+  "reconciled": true,
+  "release_version": "0.2.0",
+  "status": "PASS"
+}

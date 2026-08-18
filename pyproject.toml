@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "northstar-relay-lab"
+version = "0.1.0"
+description = "Deterministic companion lab for Break Into DevOps in the AI Era"
+requires-python = ">=3.12"
+authors = [{ name = "Mason Ye" }]
+license = { text = "MIT" }
+
+[project.scripts]
+northstar-lab = "northstar_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["northstar_lab*"]
