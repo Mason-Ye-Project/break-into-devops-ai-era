@@ -34,6 +34,14 @@ def deploy(
     artifact_path: Path,
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actual_digest = sha256_file(artifact_path)
+    expected_digest = manifest.get("artifact_sha256")
+    expected_file = manifest.get("artifact_file")
+    if expected_digest is None or expected_file is None:
+        raise ValueError("release manifest is missing artifact identity")
+    if artifact_path.name != expected_file or actual_digest != expected_digest:
+        raise ValueError("artifact identity does not match release manifest")
+
     target = _path(state_root, environment)
     state = _read(target)
     if state["current"] is not None:
@@ -42,7 +50,7 @@ def deploy(
         "environment": environment,
         "version": manifest["version"],
         "artifact_name": artifact_path.name,
-        "artifact_sha256": sha256_file(artifact_path),
+        "artifact_sha256": actual_digest,
         "source_digest": manifest["source_digest"],
         "process_status": "up",
         "dependency_state": "up",

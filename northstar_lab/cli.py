@@ -124,7 +124,17 @@ def main(argv: list[str] | None = None) -> int:
         emit(build_release(args.package_root, args.output, args.version))
         return 0
     if args.command == "deploy":
-        emit(deploy(args.state_root, args.environment, args.manifest, args.artifact))
+        try:
+            result = deploy(
+                args.state_root,
+                args.environment,
+                args.manifest,
+                args.artifact,
+            )
+        except ValueError as error:
+            emit({"status": "REJECT", "reason": str(error)})
+            return 2
+        emit(result)
         return 0
     if args.command == "probe":
         result = probe(args.state_root, args.environment)

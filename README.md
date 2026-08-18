@@ -4,7 +4,7 @@ The deterministic companion lab for the book **Break Into DevOps in the AI Era: 
 
 This repository is the hands-on system the book builds, ships, observes, breaks, recovers, and audits. Every command in the book runs against the code here, and the source and artifact evidence the book cites is reproducible from this repository. The container image identity is a build-local result rather than a reproducible artifact reference, as noted below.
 
-Reader path: check out the book companion release tag `v1.0.0`. The validated evidence baseline is the source snapshot at commit `9fe8f10db3e7412e711c8e0cb6b33187388caf84`.
+Reader path: check out the book companion release tag `v1.1.0`. The validated evidence baseline is the source snapshot recorded under `evidence/vertical_slice_v5/`.
 
 ## Safety boundary: synthetic and local-only
 
@@ -20,19 +20,19 @@ This lab promises no job, salary, production readiness, security, compliance, or
 
 - Python 3.12 or newer (the package declares `requires-python >= 3.12`).
 - A POSIX-like shell (Linux, macOS, or WSL on Windows) for the shell examples.
-- Git, to clone the repository at the canonical commit.
+- Git, to clone the repository and check out the release tag.
 - Optional, only for the transfer paths: OpenTofu 1.12.5 and kubeconform 0.8.0. These are not required for any core chapter.
 
 No account, no cloud provider, no container registry, and no cluster is required for the core labs.
 
-## Quick start: clone, set up, and run the 15 tests
+## Quick start: clone, set up, and run the 16 tests
 
 ```bash
 git clone https://github.com/Mason-Ye-Project/break-into-devops-ai-era.git
 cd break-into-devops-ai-era
-git checkout v1.0.0
+git checkout v1.1.0
 
-# Run the full deterministic test suite (15 tests)
+# Run the full deterministic test suite (16 tests)
 python -m unittest discover -s tests
 
 # Confirm your environment meets the lab's preconditions
@@ -42,22 +42,22 @@ python -m northstar_lab doctor
 python -m northstar_lab trace
 ```
 
-Check out the `v1.0.0` release tag for the reader path; that is the book companion release. The validated evidence baseline is the source snapshot at commit `9fe8f10db3e7412e711c8e0cb6b33187388caf84`, which is the commit the digests and evidence records below were captured from; check it out only if you want to reproduce those exact records.
+Check out the `v1.1.0` release tag for the reader path; that is the book companion release. The validated evidence for the digests and records below is captured under `evidence/vertical_slice_v5/`; consult it if you want to compare your runs against the recorded results.
 
-The test suite runs 15 tests and should report `OK` with an exit code of `0`. The `doctor` command checks a new-enough Python, a recognized platform, and a writable state parent, and reports `PASS`. If either step does not match what is described here, stop and read the troubleshooting notes below before continuing.
+The test suite runs 16 tests and should report `OK` with an exit code of `0`. The `doctor` command checks a new-enough Python, a recognized platform, and a writable state parent, and reports `PASS`. If either step does not match what is described here, stop and read the troubleshooting notes below before continuing.
 
 ## Command-to-learning map
 
 The book is twenty chapters in four parts. Each part maps to a set of commands you run against this repository. Commands that make a decision set a non-zero exit code so they can gate automation.
 
-**Part I — Seeing the system (Chapters 1–5).** Read one request through the service and learn to review a change and prove a pipeline can fail.
+**Part I — Seeing the system (Chapters 1–5).** Read one request through the service, review a change, and prove a pipeline can fail. Chapter 3 is a historical-forensics exercise: you inspect a past entry-point defect and its fix with `git show` and `git diff` on the recorded commits, without moving your working tree onto a broken revision, and record a small reviewable evidence note.
 - `python -m northstar_lab trace` renders a bounded event trace for one synthetic request (202 accepted, or 503 held with `--dependency down`).
 - `python -m northstar_lab serve` runs the standard-library HTTP server on a loopback port and exposes health, readiness, and reminder endpoints.
 - `python -m northstar_lab secret-scan <file>` scans a file for the lab's synthetic token pattern; exits non-zero when the pattern is found.
 
 **Part II — Building once, releasing deliberately (Chapters 6–10).** Turn source into an identified artifact, inspect its container, and promote and roll back.
-- `python -m northstar_lab build --package-root northstar_lab --output <dir> --version <v>` packages the service and writes a manifest and a digest sidecar. The same source produces identical digests.
-- `python -m northstar_lab deploy --environment <env> --manifest <m> --artifact <a>` records a deployment into local state.
+- `python -m northstar_lab build --package-root northstar_lab --output <dir> --version <v>` packages the service into a deterministic archive containing `source_manifest.json`, writes an external `release_manifest.json` (artifact file name and `artifact_sha256`, plus artifact name, version, source digest, and source files), and writes a digest sidecar. The same source produces identical digests.
+- `python -m northstar_lab deploy --environment <env> --manifest <m> --artifact <a>` verifies artifact identity against the release manifest, then records a deployment into local state (see the manifest-bound identity guarantee below).
 - `python -m northstar_lab state --environment <env>` prints current and historical state.
 - `python -m northstar_lab rollback --environment <env>` restores the previously deployed artifact and state.
 
@@ -74,10 +74,27 @@ The book is twenty chapters in four parts. Each part maps to a set of commands y
 
 The full command reference, with exit codes and side effects, is Appendix B of the book.
 
+## Manifest-bound identity guarantee
+
+Deployment identity is enforced, not assumed. The `build` command writes an external `release_manifest.json` that records the artifact file name and its `artifact_sha256` alongside the artifact name, version, source digest, and source file list, and it writes a digest sidecar. The `deploy` command then recomputes the SHA-256 of the artifact it is handed and checks both the file name and the digest against `release_manifest.json` **before** it reads or writes any environment state.
+
+- On a match, `deploy` records the deployment normally and exits `0`.
+- On a missing identity or a mismatch, `deploy` refuses. It prints the exact rejection, exits `2`, and writes no deployment state:
+
+```json
+{"status": "REJECT", "reason": "artifact identity does not match release manifest"}
+```
+
+```
+exit code: 2
+```
+
+A regression test proves this: pairing the version 0.1.0 manifest with the version 0.2.0 artifact is rejected, and no identity-check record is written. This is what makes a deployment record worth trusting: the command deploys only a pairing whose recomputed digest matches its manifest, and it fails closed, writing nothing, when they disagree.
+
 ## Evidence locations
 
 Reproducible evidence lives under `evidence/`:
-- `evidence/vertical_slice_v4/` — the current reproducible slice evidence (source and artifact digests, deployment, probe, rollback, observe, and incident records).
+- `evidence/vertical_slice_v5/` — the current reproducible slice evidence (source and artifact digests, deployment with identity verification, probe, rollback, observe, and incident records). The slice runs 23 captured checks and passes.
 - `evidence/iac_v2/` — the OpenTofu transfer-path evidence (plan, apply, drift detection, reconciliation), with zero cloud resources created.
 - `evidence/kubernetes_v1/` — the kubeconform validation evidence for the rendered manifests, with no cluster contacted.
 
@@ -85,11 +102,11 @@ The saved AI-review candidates used in Part IV are under `ai_candidates/` (`unsa
 
 ## Reproducible identities
 
-These identities are reproducible from the source at the evidence-baseline snapshot commit `9fe8f10db3e7412e711c8e0cb6b33187388caf84`; a build you run from that source should match them.
+These identities are reproducible from the source at the reader release; a build you run from that source should match them.
 
-- Source digest: `3650b53e7778590e2e85cad36dbe9fa1514c17691180a38614b946225e356517`
-- v0.1.0 artifact digest: `e72a4b621233b0cf9feb959a64a3294514439e3a31869d0f0f64e1035e64d47e`
-- v0.2.0 artifact digest: `9fb8604296559ad5eb849983e3fad8a19489d8828b10097be8e0984aa60b6608`
+- Source digest: `921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05`
+- v0.1.0 artifact digest: `b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f`
+- v0.2.0 artifact digest: `9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2`
 
 ## Container identity (build-local)
 
@@ -119,16 +136,17 @@ Two honesty notes the book insists on, and this repository respects: the reviewe
 
 - **`python: command not found` or an old version.** Use `python3` explicitly and confirm `python3 --version` reports 3.12 or newer; the package requires Python 3.12+.
 - **`doctor` reports a failure.** It checks Python version, platform, and a writable state parent. Run from a directory you can write to, and prefer a disposable working directory.
+- **`deploy` prints a `REJECT` and exits 2.** The artifact you passed does not match the release manifest you paired it with. Confirm you are pairing each artifact with its own `release_manifest.json`; the rejection is the identity check working as intended, and no state was written.
 - **A `probe` exits non-zero with `not_deployed`.** Nothing is deployed in that environment yet; run `build` then `deploy` first, or point `--state-root` at the state directory you deployed into.
 - **`ai-review` exits non-zero.** That is expected for the bundled unsafe candidates; a non-zero exit on `REJECT` is the stopping signal, not an error in your setup.
-- **A `git checkout` reports a detached HEAD.** That is normal when checking out a tag or a specific commit; checking out `v1.0.0` (or the snapshot commit) leaves you at that exact point, and you can run the labs from there.
+- **A `git checkout` reports a detached HEAD.** That is normal when checking out a tag or a specific commit; checking out `v1.1.0` leaves you at the release, and you can run the labs from there.
 - **The optional transfer paths fail to run.** They need OpenTofu 1.12.5 and kubeconform 0.8.0 installed; they are not required for any core chapter, so you can skip them.
 
 ## Version and release note
 
-The book companion release is tagged `v1.0.0`. The validated evidence baseline for the digests and records in this document is the source snapshot at commit `9fe8f10db3e7412e711c8e0cb6b33187388caf84`, validated with OpenTofu 1.12.5 and kubeconform 0.8.0. Tool versions and platform behavior are dated observations; confirm any specific behavior against the current official documentation for the version you run.
+The book companion release is tagged `v1.1.0`. The validated evidence for the digests and records in this document is captured under `evidence/vertical_slice_v5/`, which runs 23 checks and passes, with a 16-test unit suite, and is validated alongside OpenTofu 1.12.5 and kubeconform 0.8.0. Tool versions and platform behavior are dated observations; confirm any specific behavior against the current official documentation for the version you run.
 
-The `v1.0.0` tag marks the book companion release. It does not imply that any container image or artifact is published to a registry, and no registry image or cloud deployment is claimed here.
+The `v1.1.0` tag marks the book companion release. It does not imply that any container image or artifact is published to a registry, and no registry image or cloud deployment is claimed here.
 
 ## License
 

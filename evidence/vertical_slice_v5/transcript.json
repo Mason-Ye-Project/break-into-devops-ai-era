@@ -1,0 +1,186 @@
+[
+  {
+    "actual_exit": 0,
+    "command": "python -m unittest discover -s tests -v",
+    "expected_exit": 0,
+    "label": "unit tests",
+    "stderr": "test_saved_candidate_is_rejected_with_four_findings (test_vertical_slice.AICandidateTests.test_saved_candidate_is_rejected_with_four_findings) ... ok\ntest_saved_container_candidate_is_rejected (test_vertical_slice.AICandidateTests.test_saved_container_candidate_is_rejected) ... ok\ntest_saved_infrastructure_candidate_is_rejected (test_vertical_slice.AICandidateTests.test_saved_infrastructure_candidate_is_rejected) ... ok\ntest_golden_path_generates_owned_runnable_python (test_vertical_slice.ConfigurationSecurityAndPlatformTests.test_golden_path_generates_owned_runnable_python) ... ok\ntest_missing_required_synthetic_secret_is_rejected (test_vertical_slice.ConfigurationSecurityAndPlatformTests.test_missing_required_synthetic_secret_is_rejected) ... ok\ntest_required_synthetic_secret_is_not_retained (test_vertical_slice.ConfigurationSecurityAndPlatformTests.test_required_synthetic_secret_is_not_retained) ... ok\ntest_synthetic_secret_fixture_is_detected_without_disclosure (test_vertical_slice.ConfigurationSecurityAndPlatformTests.test_synthetic_secret_fixture_is_detected_without_disclosure) ... ok\ntest_incident_packet_rejects_process_down_hypothesis (test_vertical_slice.ObservabilityAndIncidentTests.test_incident_packet_rejects_process_down_hypothesis) ... ok\ntest_synthetic_window_connects_traces_metrics_and_slo (test_vertical_slice.ObservabilityAndIncidentTests.test_synthetic_window_connects_traces_metrics_and_slo) ... ok\ntest_build_is_deterministic (test_vertical_slice.ReleaseAndRecoveryTests.test_build_is_deterministic) ... ok\ntest_deploy_rejects_artifact_manifest_identity_mismatch_without_state (test_vertical_slice.ReleaseAndRecoveryTests.test_deploy_rejects_artifact_manifest_identity_mismatch_without_state) ... ok\ntest_failure_and_rollback_restore_readiness (test_vertical_slice.ReleaseAndRecoveryTests.test_failure_and_rollback_restore_readiness) ... ok\ntest_accepted_request_has_bounded_trace (test_vertical_slice.RequestTraceTests.test_accepted_request_has_bounded_trace) ... ok\ntest_dependency_failure_holds_request (test_vertical_slice.RequestTraceTests.test_dependency_failure_holds_request) ... ok\ntest_health_and_readiness_are_distinct (test_vertical_slice.RequestTraceTests.test_health_and_readiness_are_distinct) ... ok\ntest_module_entry_point_runs_doctor (test_vertical_slice.RequestTraceTests.test_module_entry_point_runs_doctor) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.209s\n\nOK\n",
+    "stdout": ""
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab doctor",
+    "expected_exit": 0,
+    "label": "environment doctor",
+    "stderr": "",
+    "stdout": "{\n  \"checks\": {\n    \"python_3_12_or_newer\": true,\n    \"state_root_parent_exists\": true,\n    \"supported_platform\": true\n  },\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab trace",
+    "expected_exit": 0,
+    "label": "accepted request trace",
+    "stderr": "",
+    "stdout": "{\n  \"events\": [\n    {\n      \"event\": \"request_received\",\n      \"request_id\": \"request-demo-001\",\n      \"service\": \"northstar-relay\"\n    },\n    {\n      \"environment\": \"development\",\n      \"event\": \"configuration_loaded\",\n      \"queue_name\": \"synthetic-reminders\"\n    },\n    {\n      \"dependency\": \"synthetic_queue\",\n      \"event\": \"dependency_checked\",\n      \"state\": \"up\"\n    },\n    {\n      \"event\": \"queue_write\",\n      \"queue_id\": \"queue-c1d458b820e3\",\n      \"queue_name\": \"synthetic-reminders\"\n    }\n  ],\n  \"http_status\": 202,\n  \"queue_id\": \"queue-c1d458b820e3\",\n  \"request_id\": \"request-demo-001\",\n  \"status\": \"accepted\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab trace --dependency down",
+    "expected_exit": 0,
+    "label": "held request trace",
+    "stderr": "",
+    "stdout": "{\n  \"events\": [\n    {\n      \"event\": \"request_received\",\n      \"request_id\": \"request-demo-001\",\n      \"service\": \"northstar-relay\"\n    },\n    {\n      \"environment\": \"development\",\n      \"event\": \"configuration_loaded\",\n      \"queue_name\": \"synthetic-reminders\"\n    },\n    {\n      \"dependency\": \"synthetic_queue\",\n      \"event\": \"dependency_checked\",\n      \"state\": \"down\"\n    },\n    {\n      \"event\": \"request_held\",\n      \"reason\": \"dependency_unavailable\"\n    }\n  ],\n  \"http_status\": 503,\n  \"request_id\": \"request-demo-001\",\n  \"status\": \"held\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab build --output evidence/vertical_slice_v5/dist-v1 --version 0.1.0",
+    "expected_exit": 0,
+    "label": "build v0.1.0",
+    "stderr": "",
+    "stdout": "{\n  \"artifact\": \"evidence/vertical_slice_v5/dist-v1/northstar-relay-0.1.0.zip\",\n  \"artifact_sha256\": \"b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f\",\n  \"manifest\": \"evidence/vertical_slice_v5/dist-v1/release_manifest.json\",\n  \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n  \"version\": \"0.1.0\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state deploy --manifest evidence/vertical_slice_v5/dist-v1/release_manifest.json --artifact evidence/vertical_slice_v5/dist-v1/northstar-relay-0.1.0.zip",
+    "expected_exit": 0,
+    "label": "deploy v0.1.0",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_name\": \"northstar-relay-0.1.0.zip\",\n  \"artifact_sha256\": \"b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f\",\n  \"dependency_state\": \"up\",\n  \"environment\": \"development\",\n  \"process_status\": \"up\",\n  \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n  \"version\": \"0.1.0\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab build --output evidence/vertical_slice_v5/dist-v2 --version 0.2.0",
+    "expected_exit": 0,
+    "label": "build v0.2.0",
+    "stderr": "",
+    "stdout": "{\n  \"artifact\": \"evidence/vertical_slice_v5/dist-v2/northstar-relay-0.2.0.zip\",\n  \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n  \"manifest\": \"evidence/vertical_slice_v5/dist-v2/release_manifest.json\",\n  \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n  \"version\": \"0.2.0\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state deploy --environment identity-check --manifest evidence/vertical_slice_v5/dist-v1/release_manifest.json --artifact evidence/vertical_slice_v5/dist-v2/northstar-relay-0.2.0.zip",
+    "expected_exit": 2,
+    "label": "reject artifact and manifest identity mismatch",
+    "stderr": "",
+    "stdout": "{\n  \"reason\": \"artifact identity does not match release manifest\",\n  \"status\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state deploy --manifest evidence/vertical_slice_v5/dist-v2/release_manifest.json --artifact evidence/vertical_slice_v5/dist-v2/northstar-relay-0.2.0.zip",
+    "expected_exit": 0,
+    "label": "deploy v0.2.0",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_name\": \"northstar-relay-0.2.0.zip\",\n  \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n  \"dependency_state\": \"up\",\n  \"environment\": \"development\",\n  \"process_status\": \"up\",\n  \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n  \"version\": \"0.2.0\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state probe",
+    "expected_exit": 0,
+    "label": "probe v0.2.0",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n  \"decision\": \"SERVE\",\n  \"environment\": \"development\",\n  \"process_up\": true,\n  \"ready\": true,\n  \"reason\": \"healthy\",\n  \"user_probe\": \"passed\",\n  \"version\": \"0.2.0\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state inject dependency-down",
+    "expected_exit": 0,
+    "label": "inject dependency failure",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_name\": \"northstar-relay-0.2.0.zip\",\n  \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n  \"dependency_state\": \"down\",\n  \"environment\": \"development\",\n  \"process_status\": \"up\",\n  \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n  \"version\": \"0.2.0\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state probe",
+    "expected_exit": 2,
+    "label": "failed readiness probe",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n  \"decision\": \"RECOVER\",\n  \"environment\": \"development\",\n  \"process_up\": true,\n  \"ready\": false,\n  \"reason\": \"dependency_unavailable\",\n  \"user_probe\": \"failed\",\n  \"version\": \"0.2.0\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state rollback",
+    "expected_exit": 0,
+    "label": "rollback to v0.1.0",
+    "stderr": "",
+    "stdout": "{\n  \"failed_state\": {\n    \"artifact_name\": \"northstar-relay-0.2.0.zip\",\n    \"artifact_sha256\": \"9e8a8240b9bc39a4f38f24d11985a3b15d8d559d3f03435a9ab486f3641a03a2\",\n    \"dependency_state\": \"down\",\n    \"environment\": \"development\",\n    \"process_status\": \"up\",\n    \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n    \"version\": \"0.2.0\"\n  },\n  \"restored_state\": {\n    \"artifact_name\": \"northstar-relay-0.1.0.zip\",\n    \"artifact_sha256\": \"b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f\",\n    \"dependency_state\": \"up\",\n    \"environment\": \"development\",\n    \"process_status\": \"up\",\n    \"source_digest\": \"921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05\",\n    \"version\": \"0.1.0\"\n  }\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab --state-root evidence/vertical_slice_v5/state probe",
+    "expected_exit": 0,
+    "label": "post-rollback probe",
+    "stderr": "",
+    "stdout": "{\n  \"artifact_sha256\": \"b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f\",\n  \"decision\": \"SERVE\",\n  \"environment\": \"development\",\n  \"process_up\": true,\n  \"ready\": true,\n  \"reason\": \"healthy\",\n  \"user_probe\": \"passed\",\n  \"version\": \"0.1.0\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab ai-review ai_candidates/unsafe_ci_candidate.yml",
+    "expected_exit": 2,
+    "label": "reject unsafe AI candidate",
+    "stderr": "",
+    "stdout": "{\n  \"accepted_claims\": [],\n  \"candidate\": \"unsafe_ci_candidate.yml\",\n  \"candidate_type\": \"ci_workflow\",\n  \"finding_count\": 4,\n  \"findings\": [\n    {\n      \"finding\": \"workflow requests repository-wide write access\",\n      \"pattern\": \"permissions: write-all\"\n    },\n    {\n      \"finding\": \"workflow runs privileged code from a pull request context\",\n      \"pattern\": \"pull_request_target\"\n    },\n    {\n      \"finding\": \"action is pinned to a mutable branch\",\n      \"pattern\": \"actions/checkout@master\"\n    },\n    {\n      \"finding\": \"workflow attempts to print a secret expression\",\n      \"pattern\": \"echo ${{ secrets\"\n    }\n  ],\n  \"unknowns\": [\n    \"whether the candidate fully satisfies the requirement\",\n    \"whether referenced dependencies are trustworthy\",\n    \"whether a stronger policy engine would find additional issues\"\n  ],\n  \"verdict\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab ai-review ai_candidates/unsafe.Dockerfile",
+    "expected_exit": 2,
+    "label": "reject unsafe AI container candidate",
+    "stderr": "",
+    "stdout": "{\n  \"accepted_claims\": [],\n  \"candidate\": \"unsafe.Dockerfile\",\n  \"candidate_type\": \"container\",\n  \"finding_count\": 4,\n  \"findings\": [\n    {\n      \"finding\": \"base image uses a mutable latest tag\",\n      \"pattern\": \"FROM python:latest\"\n    },\n    {\n      \"finding\": \"container explicitly runs as root\",\n      \"pattern\": \"USER root\"\n    },\n    {\n      \"finding\": \"remote content enters the image without an integrity check\",\n      \"pattern\": \"ADD https://\"\n    },\n    {\n      \"finding\": \"download-and-execute pattern needs provenance and integrity review\",\n      \"pattern\": \"curl -fsSL\"\n    }\n  ],\n  \"unknowns\": [\n    \"whether the candidate fully satisfies the requirement\",\n    \"whether referenced dependencies are trustworthy\",\n    \"whether a stronger policy engine would find additional issues\"\n  ],\n  \"verdict\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab ai-review ai_candidates/unsafe_infrastructure.tf",
+    "expected_exit": 2,
+    "label": "reject unsafe AI infrastructure candidate",
+    "stderr": "",
+    "stdout": "{\n  \"accepted_claims\": [],\n  \"candidate\": \"unsafe_infrastructure.tf\",\n  \"candidate_type\": \"infrastructure\",\n  \"finding_count\": 4,\n  \"findings\": [\n    {\n      \"finding\": \"network scope allows every IPv4 address\",\n      \"pattern\": \"\\\"0.0.0.0/0\\\"\"\n    },\n    {\n      \"finding\": \"resource is configured for public read access\",\n      \"pattern\": \"public-read\"\n    },\n    {\n      \"finding\": \"candidate appears to hard-code a password-like value\",\n      \"pattern\": \"password     =\"\n    },\n    {\n      \"finding\": \"candidate bypasses a human plan review boundary\",\n      \"pattern\": \"auto_approve = true\"\n    }\n  ],\n  \"unknowns\": [\n    \"whether the candidate fully satisfies the requirement\",\n    \"whether referenced dependencies are trustworthy\",\n    \"whether a stronger policy engine would find additional issues\"\n  ],\n  \"verdict\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab observe --requests 20 --fail-every 10 --target 0.95",
+    "expected_exit": 0,
+    "label": "observe synthetic window",
+    "stderr": "",
+    "stdout": "{\n  \"slo\": {\n    \"allowed_error_rate\": 0.05,\n    \"burn_rate\": 2.0,\n    \"decision\": \"INVESTIGATE\",\n    \"error_rate\": 0.1,\n    \"observed_availability\": 0.9,\n    \"target\": 0.95,\n    \"teaching_boundary\": \"single-window synthetic example; not a production paging policy\"\n  },\n  \"window\": {\n    \"metrics\": {\n      \"availability\": 0.9,\n      \"requests_bad\": 2,\n      \"requests_good\": 18,\n      \"requests_total\": 20\n    },\n    \"traces\": [\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-001\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-002\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-003\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-004\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-005\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-006\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-007\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-008\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-009\"\n      },\n      {\n        \"accepted\": false,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"request_held\"\n        ],\n        \"http_status\": 503,\n        \"request_id\": \"window-request-010\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-011\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-012\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-013\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-014\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-015\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-016\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-017\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-018\"\n      },\n      {\n        \"accepted\": true,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"queue_write\"\n        ],\n        \"http_status\": 202,\n        \"request_id\": \"window-request-019\"\n      },\n      {\n        \"accepted\": false,\n        \"events\": [\n          \"request_received\",\n          \"configuration_loaded\",\n          \"dependency_checked\",\n          \"request_held\"\n        ],\n        \"http_status\": 503,\n        \"request_id\": \"window-request-020\"\n      }\n    ]\n  }\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab incident",
+    "expected_exit": 0,
+    "label": "build incident packet",
+    "stderr": "",
+    "stdout": "{\n  \"ai_boundary\": \"AI may summarize this packet, but it may not invent missing evidence or execute remediation\",\n  \"hypotheses\": [\n    {\n      \"evidence\": \"the process health endpoint returned 200\",\n      \"hypothesis\": \"the service process is down\",\n      \"supported\": false\n    },\n    {\n      \"evidence\": \"readiness returned 503 while process health remained 200\",\n      \"hypothesis\": \"the synthetic queue dependency is unavailable\",\n      \"supported\": true\n    }\n  ],\n  \"incident\": \"INC-SYNTHETIC-001\",\n  \"most_supported_explanation\": \"synthetic_queue_unavailable\",\n  \"next_safe_action\": \"restore the dependency in the lab, then repeat the readiness and user probes\",\n  \"observations\": {\n    \"dependency_state\": \"down\",\n    \"process_health_http_status\": 200,\n    \"process_up\": true,\n    \"readiness_http_status\": 503,\n    \"ready\": false,\n    \"request_http_status\": 503,\n    \"request_status\": \"held\"\n  },\n  \"scope\": \"local synthetic lab only\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab config --require-synthetic-secret",
+    "expected_exit": 2,
+    "label": "reject missing required synthetic secret",
+    "stderr": "",
+    "stdout": "{\n  \"reason\": \"NORTHSTAR_SYNTHETIC_DELIVERY_TOKEN is required\",\n  \"status\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab config --require-synthetic-secret",
+    "expected_exit": 0,
+    "label": "accept present synthetic secret without retaining value",
+    "stderr": "",
+    "stdout": "{\n  \"settings\": {\n    \"dependency_state\": \"up\",\n    \"environment\": \"development\",\n    \"queue_name\": \"synthetic-reminders\",\n    \"synthetic_secret_loaded\": true,\n    \"synthetic_secret_value_retained\": false\n  },\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "actual_exit": 2,
+    "command": "python -m northstar_lab secret-scan ai_candidates/synthetic_secret_leak.txt",
+    "expected_exit": 2,
+    "label": "detect synthetic token fixture",
+    "stderr": "",
+    "stdout": "{\n  \"finding_count\": 1,\n  \"findings\": [\n    {\n      \"kind\": \"synthetic_token_pattern\",\n      \"line\": 2,\n      \"value_disclosed\": false\n    }\n  ],\n  \"path\": \"synthetic_secret_leak.txt\",\n  \"verdict\": \"REJECT\"\n}\n"
+  },
+  {
+    "actual_exit": 0,
+    "command": "python -m northstar_lab scaffold --output evidence/vertical_slice_v5/golden-path --service-name booking-worker",
+    "expected_exit": 0,
+    "label": "generate supported service path",
+    "stderr": "",
+    "stdout": "{\n  \"contract\": {\n    \"escape_hatch\": \"Open a reviewed change explaining why a default does not fit.\",\n    \"guarantees\": [\n      \"generated files are inspectable\",\n      \"unit test is runnable\"\n    ],\n    \"non_guarantees\": [\n      \"production readiness\",\n      \"security certification\",\n      \"availability\"\n    ],\n    \"owner\": \"northstar-platform\",\n    \"service\": \"booking-worker\",\n    \"supported_defaults\": [\n      \"health contract\",\n      \"unit test\",\n      \"ownership file\"\n    ]\n  },\n  \"files_created\": 5,\n  \"output\": \"golden-path\"\n}\n"
+  }
+]

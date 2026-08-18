@@ -41,15 +41,15 @@ def build_release(package_root: Path, output_dir: Path, version: str) -> dict[st
         for path in source_files(package_root)
     ]
     source_digest = hashlib.sha256(canonical_json(records).encode("utf-8")).hexdigest()
-    manifest = {
+    source_manifest = {
         "artifact_name": "northstar-relay",
         "version": version,
         "source_digest": source_digest,
         "source_files": records,
     }
-    manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    manifest_path = output_dir / "release_manifest.json"
-    manifest_path.write_bytes(manifest_bytes)
+    source_manifest_bytes = (
+        json.dumps(source_manifest, indent=2, sort_keys=True) + "\n"
+    ).encode("utf-8")
 
     artifact_path = output_dir / f"northstar-relay-{version}.zip"
     with zipfile.ZipFile(artifact_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -59,12 +59,22 @@ def build_release(package_root: Path, output_dir: Path, version: str) -> dict[st
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             archive.writestr(info, path.read_bytes())
-        info = zipfile.ZipInfo("release_manifest.json", FIXED_ZIP_TIME)
+        info = zipfile.ZipInfo("source_manifest.json", FIXED_ZIP_TIME)
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
-        archive.writestr(info, manifest_bytes)
+        archive.writestr(info, source_manifest_bytes)
 
     artifact_digest = sha256_file(artifact_path)
+    release_manifest = {
+        **source_manifest,
+        "artifact_file": artifact_path.name,
+        "artifact_sha256": artifact_digest,
+    }
+    manifest_path = output_dir / "release_manifest.json"
+    manifest_path.write_text(
+        json.dumps(release_manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     digest_path = output_dir / f"{artifact_path.name}.sha256"
     digest_path.write_text(f"{artifact_digest}  {artifact_path.name}\n", encoding="utf-8")
     return {

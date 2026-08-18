@@ -107,6 +107,23 @@ def main() -> int:
             ],
         ),
         run(
+            "reject artifact and manifest identity mismatch",
+            [
+                "-m",
+                "northstar_lab",
+                "--state-root",
+                str(state),
+                "deploy",
+                "--environment",
+                "identity-check",
+                "--manifest",
+                str(dist_v1 / "release_manifest.json"),
+                "--artifact",
+                str(dist_v2 / "northstar-relay-0.2.0.zip"),
+            ],
+            expected=2,
+        ),
+        run(
             "deploy v0.2.0",
             [
                 "-m",

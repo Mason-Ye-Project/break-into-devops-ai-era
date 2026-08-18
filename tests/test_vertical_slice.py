@@ -109,6 +109,23 @@ class ReleaseAndRecoveryTests(unittest.TestCase):
             self.assertTrue(recovered["ready"])
             self.assertEqual(recovered["version"], "0.1.0")
 
+    def test_deploy_rejects_artifact_manifest_identity_mismatch_without_state(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            temp_path = Path(temp)
+            first = build_release(ROOT / "northstar_lab", temp_path / "dist-v1", "0.1.0")
+            second = build_release(ROOT / "northstar_lab", temp_path / "dist-v2", "0.2.0")
+            state_root = temp_path / "state"
+
+            with self.assertRaisesRegex(ValueError, "artifact identity does not match"):
+                deploy(
+                    state_root,
+                    "identity-check",
+                    Path(first["manifest"]),
+                    Path(second["artifact"]),
+                )
+
+            self.assertFalse((state_root / "environments" / "identity-check.json").exists())
+
 
 class AICandidateTests(unittest.TestCase):
     def test_saved_candidate_is_rejected_with_four_findings(self) -> None:

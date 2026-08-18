@@ -1,0 +1,12 @@
+{
+  "current": {
+    "artifact_name": "northstar-relay-0.1.0.zip",
+    "artifact_sha256": "b4b42a6de65ae684e0862fd4f675bdbd0d1445a8566cdc6e7a3dd4198e466f5f",
+    "dependency_state": "up",
+    "environment": "development",
+    "process_status": "up",
+    "source_digest": "921ebcae97ba766614486e43f684dae7550cce41a35fbaf92d099b504fb63b05",
+    "version": "0.1.0"
+  },
+  "history": []
+}
