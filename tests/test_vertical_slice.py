@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,6 +27,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RequestTraceTests(unittest.TestCase):
+    def test_module_entry_point_runs_doctor(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, "-m", "northstar_lab", "doctor"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(json.loads(completed.stdout)["status"], "PASS")
+
     def test_accepted_request_has_bounded_trace(self) -> None:
         result = process_reminder(
             {"recipient_key": "learner-001", "message": "Synthetic reminder"},
